@@ -4,6 +4,8 @@ A free, open-source Figma plugin that turns an HTML page into an editable Figma 
 
 Drop in an HTML file (or a whole project folder) and the plugin renders it, reads the final layout and styles, and rebuilds it in Figma as real layers: frames, text, colors, gradients, borders, shadows, images and vector icons. It is a free alternative to paid HTML-to-Figma plugins, and everything runs on your own computer.
 
+## Screenshot
+<img width="1920" height="1200" alt="screenshot-rocks" src="https://github.com/user-attachments/assets/2c9cfe87-c6c5-4bed-953f-19cde71941d4" />
 
 
 ## Features
