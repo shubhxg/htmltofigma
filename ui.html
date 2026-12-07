@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><title>HTML to Figma</title><style>
+:root {
+  --bg: var(--figma-color-bg, #ffffff);
+  --bg2: var(--figma-color-bg-secondary, #f5f5f5);
+  --bg-hover: var(--figma-color-bg-hover, #f0f0f0);
+  --text: var(--figma-color-text, #1e1e1e);
+  --text2: var(--figma-color-text-secondary, #6b6b6b);
+  --text3: var(--figma-color-text-tertiary, #9a9a9a);
+  --border: var(--figma-color-border, #e6e6e6);
+  --brand: var(--figma-color-bg-brand, #0d99ff);
+  --brand-hover: var(--figma-color-bg-brand-hover, #0b85e0);
+  --on-brand: var(--figma-color-text-onbrand, #ffffff);
+  --brand-soft: var(--figma-color-bg-selected, #e5f4ff);
+  --danger: var(--figma-color-text-danger, #e03e1a);
+  --success: var(--figma-color-text-success, #14ae5c);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px; line-height: 16px; color: var(--text); background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+.app { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; align-items: center; gap: 10px; }
+.logo { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #0d99ff, #9747ff);
+        display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 11px; flex: none; }
+.title { font-size: 13px; font-weight: 600; line-height: 18px; }
+.sub { color: var(--text2); font-size: 11px; }
+.label { font-size: 11px; font-weight: 600; margin-bottom: 8px; display: block; }
+.seg { display: flex; background: var(--bg2); border-radius: 6px; padding: 2px; gap: 2px; }
+.seg button { flex: 1; border: 0; background: transparent; color: var(--text2); font: inherit; font-size: 11px;
+              padding: 6px 4px; border-radius: 5px; cursor: pointer; line-height: 14px; }
+.seg button small { display: block; font-size: 10px; color: var(--text3); }
+.seg button.on { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--border); font-weight: 500; }
+.drop { border: 1px dashed var(--border); border-radius: 8px; padding: 18px 14px; text-align: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--brand); background: var(--brand-soft); }
+.drop svg { color: var(--text3); }
+.drop .t1 { font-weight: 500; margin-top: 6px; }
+.drop .t2 { color: var(--text2); font-size: 11px; margin-top: 2px; }
+.row { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 11px;
+       font-weight: 500; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+.btn:hover { background: var(--bg-hover); }
+.file { display: none; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.file.show { display: flex; }
+.file .ic { width: 28px; height: 28px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex: none; }
+.file .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file .meta { color: var(--text2); font-size: 11px; }
+.file .grow { flex: 1; min-width: 0; }
+.x { border: 0; background: transparent; color: var(--text2); cursor: pointer; width: 24px; height: 24px; border-radius: 4px; font-size: 14px; }
+.x:hover { background: var(--bg-hover); color: var(--text); }
+textarea { width: 100%; height: 150px; resize: vertical; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+           font: 11px/16px "SF Mono", Menlo, Consolas, monospace; color: var(--text); background: var(--bg); outline: none; }
+textarea:focus { border-color: var(--brand); }
+.opts { display: flex; flex-direction: column; gap: 6px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.opt.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset; }
+.opt .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--text3); flex: none; margin-top: 1px; display: grid; place-items: center; }
+.opt.on .dot { border-color: var(--brand); }
+.opt.on .dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.opt .t1 { font-weight: 500; }
+.opt .t2 { color: var(--text2); font-size: 11px; }
+.width { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--text2); font-size: 11px; }
+.width input { width: 72px; border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; font: inherit; color: var(--text); background: var(--bg); }
+.primary { width: 100%; border: 0; background: var(--brand); color: var(--on-brand); font: inherit; font-weight: 600;
+           font-size: 12px; padding: 10px; border-radius: 6px; cursor: pointer; }
+.primary:hover:not(:disabled) { background: var(--brand-hover); }
+.primary:disabled { opacity: .45; cursor: default; }
+.status { display: none; flex-direction: column; gap: 6px; }
+.status.show { display: flex; }
+.bar { height: 4px; border-radius: 2px; background: var(--bg2); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .2s; }
+.msg { font-size: 11px; color: var(--text2); }
+.msg.err { color: var(--danger); }
+.msg.ok { color: var(--success); }
+.foot { color: var(--text3); font-size: 10px; text-align: center; }
+#render-host { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; z-index: -1; }
+#render-host iframe { border: 0; position: absolute; left: 0; top: 0; background: #fff; }
+[hidden] { display: none !important; }
+</style></head><body>
+<div class="app">
+  <div class="head">
+    <div class="logo">&lt;/&gt;</div>
+    <div>
+      <div class="title">HTML to Figma</div>
+      <div class="sub">Turn any HTML page into editable Figma layers</div>
+    </div>
+  </div>
+
+  <div class="seg" id="tabs">
+    <button data-tab="file" class="on">Upload file</button>
+    <button data-tab="paste">Paste code</button>
+  </div>
+
+  <div id="pane-file">
+    <div class="drop" id="drop">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M10 13l-2 2 2 2"/><path d="M14 13l2 2-2 2"/></svg>
+      <div class="t1">Drop an HTML file or project folder</div>
+      <div class="t2">Pick the folder to include its CSS, fonts and images</div>
+      <div class="row">
+        <button class="btn" id="pick-files">Choose files</button>
+        <button class="btn" id="pick-folder">Choose folder</button>
+      </div>
+      <input type="file" id="in-files" multiple accept=".html,.htm,.css,.js,.png,.jpg,.jpeg,.gif,.svg,.webp,.avif,.woff,.woff2,.ttf,.otf,.ico,.bmp" hidden />
+      <input type="file" id="in-folder" webkitdirectory directory multiple hidden />
+    </div>
+    <div class="file" id="file-card">
+      <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+      <div class="grow">
+        <div class="nm" id="file-name">index.html</div>
+        <div class="meta" id="file-meta"></div>
+      </div>
+      <button class="x" id="file-clear" title="Remove">&times;</button>
+    </div>
+  </div>
+
+  <div id="pane-paste" hidden>
+    <textarea id="code" spellcheck="false" placeholder="Paste a full HTML page here, including any style tags"></textarea>
+  </div>
+
+  <div>
+    <span class="label">Screen width</span>
+    <div class="seg" id="widths">
+      <button data-w="1440" data-h="900" class="on">Desktop<small>1440</small></button>
+      <button data-w="768" data-h="1024">Tablet<small>768</small></button>
+      <button data-w="375" data-h="812">Mobile<small>375</small></button>
+    </div>
+    <div class="width">Custom width <input type="number" id="w-custom" min="200" max="4000" value="1440" /> px</div>
+  </div>
+
+  <div>
+    <span class="label">Layers</span>
+    <div class="opts" id="modes">
+      <div class="opt on" data-mode="group">
+        <div class="dot"></div>
+        <div><div class="t1">Grouped layers</div><div class="t2">Pixel-exact copy. Layers are grouped like the page structure.</div></div>
+      </div>
+      <div class="opt" data-mode="auto">
+        <div class="dot"></div>
+        <div><div class="t1">Auto layout</div><div class="t2">Rows, columns and stacks become auto layout frames you can edit.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="primary" id="convert" disabled>Convert to Figma</button>
+
+  <div class="status" id="status">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="foot">Free and private. Your files are processed on your computer.</div>
+</div>
+<div id="render-host"></div>
+<script>
+(function () {
+'use strict';
+const EXTRACTOR_SRC = "(function () {\n'use strict';\n/* ===== Colors, shadows and gradients ===== */\nconst px = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };\nconst colorCanvas = document.createElement('canvas');\ncolorCanvas.width = colorCanvas.height = 1;\nconst colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true });\nconst colorCache = new Map();\n\nfunction parseColor(str) {\n  if (!str) return null;\n  str = str.trim();\n  if (colorCache.has(str)) return colorCache.get(str);\n  let out = null;\n  const m = str.match(/^rgba?\\(\\s*([\\d.]+)[\\s,]+([\\d.]+)[\\s,]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+%?))?\\s*\\)$/i);\n  if (m) {\n    const a = m[4] == null ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);\n    out = { r: +m[1] / 255, g: +m[2] / 255, b: +m[3] / 255, a };\n  } else if (str === 'transparent') {\n    out = { r: 0, g: 0, b: 0, a: 0 };\n  } else {\n    // oklch(), lab(), color(), hex, names: let the browser resolve it.\n    try {\n      colorCtx.clearRect(0, 0, 1, 1);\n      colorCtx.fillStyle = '#000';\n      colorCtx.fillStyle = str;\n      colorCtx.fillRect(0, 0, 1, 1);\n      const d = colorCtx.getImageData(0, 0, 1, 1).data;\n      const a = d[3] / 255;\n      out = a === 0 ? { r: 0, g: 0, b: 0, a: 0 } : { r: d[0] / 255, g: d[1] / 255, b: d[2] / 255, a };\n    } catch (e) { out = null; }\n  }\n  colorCache.set(str, out);\n  return out;\n}\n\nfunction splitTop(str, sep) {\n  const out = []; let depth = 0, cur = '', q = null;\n  for (const ch of str) {\n    if (q) { cur += ch; if (ch === q) q = null; continue; }\n    if (ch === '\"' || ch === \"'\") { q = ch; cur += ch; continue; }\n    if (ch === '(') depth++;\n    if (ch === ')') depth--;\n    if (ch === sep && depth === 0) { out.push(cur.trim()); cur = ''; continue; }\n    cur += ch;\n  }\n  if (cur.trim()) out.push(cur.trim());\n  return out;\n}\n\nfunction splitColorAndRest(s) {\n  s = s.trim();\n  let m = s.match(/^([a-z-]+\\([^()]*(?:\\([^()]*\\)[^()]*)*\\))\\s*(.*)$/i);\n  if (m) return [m[1], m[2]];\n  m = s.match(/^(.*?)\\s*([a-z-]+\\([^()]*(?:\\([^()]*\\)[^()]*)*\\))$/i);\n  if (m && /^(rgb|hsl|hwb|lab|lch|oklab|oklch|color)/i.test(m[2])) return [m[2], m[1]];\n  m = s.match(/^(#[0-9a-f]{3,8}|[a-z]+)\\b\\s*(.*)$/i);\n  if (m) return [m[1], m[2]];\n  return [null, s];\n}\n\nfunction parseShadows(v, forText) {\n  if (!v || v === 'none') return [];\n  const out = [];\n  for (const part of splitTop(v, ',')) {\n    const inset = /\\binset\\b/.test(part);\n    const cleaned = part.replace(/\\binset\\b/, '').trim();\n    let [colStr, rest] = splitColorAndRest(cleaned);\n    if (colStr && /^-?[\\d.]/.test(colStr)) { rest = cleaned; colStr = null; }\n    const color = parseColor(colStr || 'rgb(0,0,0)');\n    if (!color || color.a === 0) continue;\n    const nums = (rest.match(/-?[\\d.]+(px)?/g) || []).map(parseFloat);\n    const [x = 0, y = 0, blur = 0, spread = 0] = nums;\n    if (!x && !y && !blur && !spread) continue;\n    out.push({ type: inset ? 'INNER_SHADOW' : 'DROP_SHADOW', color, x, y, blur: Math.max(0, blur), spread: forText ? 0 : spread });\n  }\n  return out;\n}\n\nfunction angleFromDir(dir, w, h) {\n  dir = dir.trim();\n  const m = dir.match(/^(-?[\\d.]+)(deg|rad|turn|grad)$/);\n  if (m) {\n    const v = +m[1];\n    return m[2] === 'deg' ? v : m[2] === 'rad' ? v * 180 / Math.PI : m[2] === 'turn' ? v * 360 : v * 0.9;\n  }\n  const words = dir.replace(/^to\\s+/, '').split(/\\s+/);\n  const has = (k) => words.includes(k);\n  // \"to <corner>\": the 50% line joins the two other corners.\n  const base = Math.atan2(h || 1, w || 1) * 180 / Math.PI;\n  if (has('top') && has('right')) return base;\n  if (has('bottom') && has('right')) return 180 - base;\n  if (has('bottom') && has('left')) return 180 + base;\n  if (has('top') && has('left')) return 360 - base;\n  if (has('top')) return 0;\n  if (has('right')) return 90;\n  if (has('left')) return 270;\n  return 180;\n}\n\nfunction parseStops(args, lengthPx) {\n  const stops = [];\n  for (const a of args) {\n    const [colStr, rest] = splitColorAndRest(a);\n    if (!colStr || /^-?[\\d.]/.test(colStr)) continue; // transition hint\n    const color = parseColor(colStr);\n    if (!color) continue;\n    const pos = (rest.match(/-?[\\d.]+(%|px)?/g) || []).map((t) =>\n      t.endsWith('%') ? parseFloat(t) / 100 : lengthPx ? parseFloat(t) / lengthPx : 0);\n    if (!pos.length) stops.push({ color, position: null });\n    else pos.forEach((p) => stops.push({ color, position: p }));\n  }\n  if (!stops.length) return null;\n  if (stops[0].position == null) stops[0].position = 0;\n  if (stops[stops.length - 1].position == null) stops[stops.length - 1].position = 1;\n  for (let i = 1; i < stops.length; i++) {\n    if (stops[i].position != null) continue;\n    let j = i; while (stops[j].position == null) j++;\n    const a = stops[i - 1].position, b = stops[j].position;\n    for (let k = i; k < j; k++) stops[k].position = a + (b - a) * (k - i + 1) / (j - i + 1);\n  }\n  let last = 0;\n  for (const s of stops) { s.position = Math.max(last, Math.min(1, Math.max(0, s.position))); last = s.position; }\n  if (stops.length === 1) stops.push({ color: stops[0].color, position: 1 });\n  return stops;\n}\n\nconst COLOR_START = /^(rgb|hsl|hwb|#|color\\(|oklch|oklab|lab\\(|lch\\(|transparent|currentcolor)/i;\n\nfunction parseGradient(str, w, h) {\n  const m = str.match(/^(repeating-)?(linear|radial|conic)-gradient\\(([\\s\\S]*)\\)$/);\n  if (!m) return null;\n  const kind = m[2];\n  const args = splitTop(m[3], ',');\n  if (kind === 'linear') {\n    let angle = 180;\n    const first = args[0].replace(/\\bin\\s+[a-z-]+(\\s+(shorter|longer|increasing|decreasing)\\s+hue)?/i, '').trim();\n    if (first === '' || /^(-?[\\d.]+(deg|rad|turn|grad)|to\\s)/.test(first)) {\n      if (first) angle = angleFromDir(first, w, h);\n      args.shift();\n    }\n    const a = angle * Math.PI / 180, sin = Math.sin(a), cos = Math.cos(a);\n    const L = Math.abs(w * sin) + Math.abs(h * cos) || 1;\n    const stops = parseStops(args, L);\n    if (!stops) return null;\n    // Figma's gradientTransform maps the layer's 0..1 space into gradient space.\n    const t = [\n      [w * sin / L, -h * cos / L, 0.5 - (w * sin - h * cos) / (2 * L)],\n      [w * cos / L, h * sin / L, 0.5 - (w * cos + h * sin) / (2 * L)],\n    ];\n    return { type: 'GRADIENT_LINEAR', transform: t, stops };\n  }\n  let cx = 0.5, cy = 0.5, scale = Math.SQRT2;\n  const first = args[0];\n  if (!COLOR_START.test(first)) {\n    args.shift();\n    if (/circle|closest-side|contain/.test(first)) scale = 1;\n    const at = first.match(/at\\s+(-?[\\d.]+)%\\s+(-?[\\d.]+)%/);\n    if (at) { cx = +at[1] / 100; cy = +at[2] / 100; }\n    else if (/at\\s+(left|right|top|bottom|center)/.test(first)) {\n      const s = first.split('at')[1];\n      if (/left/.test(s)) cx = 0;\n      if (/right/.test(s)) cx = 1;\n      if (/top/.test(s)) cy = 0;\n      if (/bottom/.test(s)) cy = 1;\n    }\n  }\n  const stops = parseStops(args, Math.max(w, h) / 2);\n  if (!stops) return null;\n  return {\n    type: kind === 'conic' ? 'GRADIENT_ANGULAR' : 'GRADIENT_RADIAL',\n    transform: [[1 / scale, 0, 0.5 - cx / scale], [0, 1 / scale, 0.5 - cy / scale]],\n    stops,\n  };\n}\n\n/* ===== DOM extractor: boxes ===== */\nconst SKIP = new Set(['script', 'style', 'link', 'meta', 'head', 'title', 'noscript', 'template', 'base', 'datalist', 'option', 'optgroup', 'param', 'source', 'track', 'area', 'map']);\nconst REPLACED = new Set(['img', 'svg', 'canvas', 'video', 'input', 'textarea', 'select', 'iframe', 'object', 'embed', 'picture', 'audio', 'progress', 'meter']);\nconst TAG_LABEL = {\n  header: 'Header', nav: 'Navigation', footer: 'Footer', main: 'Main', section: 'Section', article: 'Article',\n  aside: 'Aside', form: 'Form', button: 'Button', a: 'Link', ul: 'List', ol: 'List', li: 'List item', img: 'Image',\n  svg: 'Icon', input: 'Input', textarea: 'Text area', select: 'Select', label: 'Label', table: 'Table', tr: 'Row',\n  td: 'Cell', th: 'Header cell', thead: 'Table head', tbody: 'Table body', figure: 'Figure', hr: 'Divider',\n  h1: 'Heading 1', h2: 'Heading 2', h3: 'Heading 3', h4: 'Heading 4', h5: 'Heading 5', h6: 'Heading 6', p: 'Paragraph',\n  span: 'Span', div: 'Container', body: 'Body', video: 'Video', canvas: 'Canvas', iframe: 'Embed', blockquote: 'Quote',\n};\n\nfunction emptyCss() { return { display: 'block', position: 'static', pad: [0, 0, 0, 0], rowGap: 0, colGap: 0, grow: 0 }; }\n\nfunction contentBox(box, s) {\n  const l = px(s.paddingLeft) + px(s.borderLeftWidth), r = px(s.paddingRight) + px(s.borderRightWidth);\n  const t = px(s.paddingTop) + px(s.borderTopWidth), b = px(s.paddingBottom) + px(s.borderBottomWidth);\n  return { x: box.x + l, y: box.y + t, w: Math.max(0, box.w - l - r), h: Math.max(0, box.h - t - b) };\n}\n\nfunction mapAlign(a) {\n  if (a === 'center' || a === '-webkit-center') return 'CENTER';\n  if (a === 'right' || a === 'end' || a === '-webkit-right') return 'RIGHT';\n  if (a === 'justify') return 'JUSTIFIED';\n  return 'LEFT';\n}\n\nfunction sameColor(a, b) {\n  return Math.abs(a.r - b.r) < 0.004 && Math.abs(a.g - b.g) < 0.004 && Math.abs(a.b - b.b) < 0.004 && Math.abs(a.a - b.a) < 0.004;\n}\n\nconst isClipText = (s) => s.webkitBackgroundClip === 'text' || s.backgroundClip === 'text';\nconst decoOf = (s, fallback) => (/underline/.test(s.textDecorationLine) ? 'UNDERLINE'\n  : /line-through/.test(s.textDecorationLine) ? 'STRIKETHROUGH' : fallback || 'NONE');\n\nclass Extractor {\n  constructor(win, doc, opts) {\n    this.win = win; this.doc = doc; this.opts = opts;\n    this.imageUrls = []; this.imageIndex = new Map();\n    this.styleCache = new Map();\n    this.sx = win.scrollX || 0; this.sy = win.scrollY || 0;\n  }\n  cs(el, pseudo) {\n    if (pseudo) return this.win.getComputedStyle(el, pseudo);\n    let s = this.styleCache.get(el);\n    if (!s) { s = this.win.getComputedStyle(el); this.styleCache.set(el, s); }\n    return s;\n  }\n  img(url) {\n    if (!url) return null;\n    if (!this.imageIndex.has(url)) { this.imageIndex.set(url, 'i' + this.imageUrls.length); this.imageUrls.push(url); }\n    return this.imageIndex.get(url);\n  }\n  rect(el) {\n    const r = el.getBoundingClientRect();\n    return { x: r.left + this.sx, y: r.top + this.sy, w: r.width, h: r.height };\n  }\n\n  run() {\n    const doc = this.doc, root = doc.documentElement, body = doc.body;\n    try { this.expandUses(); } catch (e) { /* keep sprites as they are */ }\n    const W = this.opts.width;\n    const H = Math.ceil(Math.max(root.scrollHeight, body ? body.scrollHeight : 0, root.getBoundingClientRect().height, 1));\n    const page = { x: 0, y: 0, w: W, h: H };\n    let fills = this.backgroundFills(this.cs(root), page);\n    this.bodyPropagated = false;\n    if (!fills.length && body) { fills = this.backgroundFills(this.cs(body), page); this.bodyPropagated = true; }\n    if (!fills.length) fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1, a: 1 } }];\n    const rootNode = {\n      kind: 'frame', tag: 'html', name: this.opts.title || 'Page', x: 0, y: 0, w: W, h: H, fills, children: [],\n      opacity: 1, clip: true, isRoot: true, css: this.layoutCss(this.cs(root)),\n    };\n    rootNode.children = this.children(root);\n    return rootNode;\n  }\n\n  name(el, tag) {\n    const label = el.getAttribute('aria-label');\n    if (el.id && !/^[0-9]|^:r/.test(el.id)) return el.id;\n    if (label && label.length < 40) return label;\n    if (el.classList.length && el.classList.length <= 3) {\n      const c = [...el.classList].find((k) => !/[:[\\]/]/.test(k) && k.length > 2);\n      if (c) return c;\n    }\n    return TAG_LABEL[tag] || tag;\n  }\n\n  layoutCss(s) {\n    return {\n      display: s.display, position: s.position,\n      dir: s.flexDirection, wrap: s.flexWrap, justify: s.justifyContent, align: s.alignItems,\n      rowGap: s.rowGap === 'normal' ? 0 : px(s.rowGap), colGap: s.columnGap === 'normal' ? 0 : px(s.columnGap),\n      grow: px(s.flexGrow),\n      pad: [\n        px(s.paddingTop) + px(s.borderTopWidth), px(s.paddingRight) + px(s.borderRightWidth),\n        px(s.paddingBottom) + px(s.borderBottomWidth), px(s.paddingLeft) + px(s.borderLeftWidth),\n      ],\n    };\n  }\n\n  children(el) {\n    const out = [];\n    for (const n of el.childNodes) {\n      if (n.nodeType === 3) {\n        if (n.nodeValue.trim()) { const t = this.looseText(n, el); if (Array.isArray(t)) out.push(...t); else if (t) out.push(t); }\n      } else if (n.nodeType === 1) {\n        const r = this.element(n);\n        if (Array.isArray(r)) out.push(...r); else if (r) out.push(r);\n      }\n    }\n    // Paint order: z-index above / below normal flow.\n    const keyed = out.map((n, i) => ({ n, i, z: n._z || 0 }));\n    keyed.sort((a, b) => a.z - b.z || a.i - b.i);\n    return keyed.map((k) => k.n);\n  }\n\n  // Rotated elements: extract them un-rotated (their real layout box), then hand Figma the rotation.\n  element(el) {\n    if (!el.tagName || !el.style) return this.elementInner(el);\n    const s = this.cs(el);\n    const rot = s.display !== 'none' && s.transform && s.transform !== 'none' ? rotationOf(s) : null;\n    if (!rot) return this.elementInner(el);\n    const aabb = this.rect(el);\n    const prev = el.style.getPropertyValue('transform'), pri = el.style.getPropertyPriority('transform');\n    el.style.setProperty('transform', 'none', 'important');\n    let node;\n    try { node = this.elementInner(el); } finally {\n      if (prev) el.style.setProperty('transform', prev, pri); else el.style.removeProperty('transform');\n    }\n    if (node && !Array.isArray(node)) { node.rot = rot; node.aabb = aabb; node.absolute = true; }\n    return node;\n  }\n\n  elementInner(el) {\n    if (!el.tagName) return null;\n    const tag = el.tagName.toLowerCase();\n    if (SKIP.has(tag)) return null;\n    const s = this.cs(el);\n    if (s.display === 'none') return null;\n    const opacity = px(s.opacity);\n    if (s.opacity !== '' && opacity <= 0.001) return null;\n    if (s.display === 'contents') return this.children(el);\n    const box = this.rect(el);\n    const hidden = s.visibility !== 'visible';\n    const node = {\n      kind: 'frame', tag, name: this.name(el, tag), x: box.x, y: box.y, w: box.w, h: box.h,\n      fills: [], children: [], opacity: opacity < 1 ? opacity : 1, css: this.layoutCss(s),\n      clip: s.overflowX !== 'visible' || s.overflowY !== 'visible',\n      absolute: s.position === 'absolute' || s.position === 'fixed',\n    };\n    if (s.position !== 'static' && s.zIndex !== 'auto') node._z = parseInt(s.zIndex, 10) || 0;\n    if (!hidden) this.boxStyles(node, el, s);\n\n    if (tag === 'svg') return hidden ? null : this.svg(el, node);\n    if (tag === 'img') return hidden ? null : this.image(el, s, node);\n    if (tag === 'input' || tag === 'textarea' || tag === 'select') return hidden ? null : this.control(el, s, node, tag);\n    if (tag === 'video') {\n      if (el.getAttribute('poster')) node.fills.push({ type: 'IMAGE', imageId: this.img(el.poster), scaleMode: this.fit(s.objectFit) });\n      else this.placeholder(node, 'Video');\n      return node;\n    }\n    if (tag === 'canvas') {\n      try { node.fills.push({ type: 'IMAGE', imageId: this.img(el.toDataURL('image/png')), scaleMode: 'FILL' }); }\n      catch (e) { this.placeholder(node, 'Canvas'); }\n      return node;\n    }\n    if (tag === 'iframe' || tag === 'object' || tag === 'embed') { this.placeholder(node, 'Embedded content'); return node; }\n\n    if (!hidden && s.display === 'list-item' && s.listStyleType !== 'none') {\n      const marker = this.marker(el, s, box);\n      if (marker) node.children.push(marker);\n    }\n    if (el.textContent.trim() && this.inlineOnly(el)) {\n      if (!hidden) { const t = this.textBlock(el, s, box); if (t) node.children.push(t); }\n    } else {\n      node.children.push(...this.children(el));\n    }\n    return node;\n  }\n\n  placeholder(node, label) {\n    if (!node.fills.length) node.fills.push({ type: 'SOLID', color: { r: 0.92, g: 0.92, b: 0.93, a: 1 } });\n    node.name = label;\n  }\n\n  fit(objectFit) {\n    if (objectFit === 'contain' || objectFit === 'scale-down') return 'FIT';\n    if (objectFit === 'fill') return 'STRETCH';\n    return 'FILL';\n  }\n\n  boxStyles(node, el, s) {\n    const skipBg = el === this.doc.documentElement || (el === this.doc.body && this.bodyPropagated);\n    node.fills = skipBg || isClipText(s) ? [] : this.backgroundFills(s, node);\n    const sides = ['Top', 'Right', 'Bottom', 'Left'].map((k) => {\n      const w = px(s['border' + k + 'Width']);\n      const st = s['border' + k + 'Style'];\n      const c = parseColor(s['border' + k + 'Color']);\n      return { w, st, c, on: w > 0 && st !== 'none' && st !== 'hidden' && c && c.a > 0 };\n    });\n    const on = sides.filter((x) => x.on);\n    if (on.length) {\n      const same = on.every((x) => sameColor(x.c, on[0].c) && x.st === on[0].st);\n      if (same) node.stroke = { color: on[0].c, style: on[0].st, weights: sides.map((x) => (x.on ? x.w : 0)) };\n      else {\n        // Figma strokes have one color: use the most visible border as the stroke (keeps rounded\n        // corners), and draw other-colored sides as thin bars only on square boxes.\n        const main = on.slice().sort((a, b) => b.w - a.w)[0];\n        const isMain = (x) => x.on && sameColor(x.c, main.c) && x.st === main.st;\n        node.stroke = { color: main.c, style: main.st, weights: sides.map((x) => (isMain(x) ? x.w : 0)) };\n        const rest = sides.map((x, i) => (x.on && !isMain(x) ? { side: i, w: x.w, color: x.c } : null)).filter(Boolean);\n        const rounded = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].some((k) => px(s['border' + k + 'Radius']) > 0);\n        if (rest.length && !rounded) node.borderSides = rest;\n      }\n    }\n    const rad = (v) => {\n      const first = String(v).split(' ')[0];\n      return first.endsWith('%') ? (parseFloat(first) / 100) * Math.min(node.w, node.h) : px(first);\n    };\n    const r = [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius]\n      .map((v) => Math.max(0, Math.min(rad(v), Math.min(node.w, node.h) / 2)));\n    if (r.some((v) => v > 0)) node.radius = r;\n    const effects = parseShadows(s.boxShadow, false);\n    const blur = (s.filter || '').match(/blur\\(([\\d.]+)px\\)/);\n    if (blur && +blur[1] > 0) effects.push({ type: 'LAYER_BLUR', blur: +blur[1] });\n    const bblur = (s.backdropFilter || s.webkitBackdropFilter || '').match(/blur\\(([\\d.]+)px\\)/);\n    if (bblur && +bblur[1] > 0) effects.push({ type: 'BACKGROUND_BLUR', blur: +bblur[1] });\n    if (effects.length) node.effects = effects;\n  }\n\n  backgroundFills(s, box) {\n    const fills = [];\n    const bg = parseColor(s.backgroundColor);\n    if (bg && bg.a > 0) fills.push({ type: 'SOLID', color: bg });\n    const imgs = s.backgroundImage;\n    if (imgs && imgs !== 'none') {\n      const layers = splitTop(imgs, ',');\n      const sizes = splitTop(s.backgroundSize || 'auto', ',');\n      const repeats = splitTop(s.backgroundRepeat || 'repeat', ',');\n      for (let i = layers.length - 1; i >= 0; i--) { // first CSS layer is on top = last Figma fill\n        const url = layers[i].match(/^url\\(\\s*[\"']?([^\"')]+)[\"']?\\s*\\)$/);\n        if (url) {\n          const size = sizes[i % sizes.length] || 'auto';\n          const rep = repeats[i % repeats.length] || 'repeat';\n          let mode = 'FILL';\n          if (size === 'contain') mode = 'FIT';\n          else if (/100%\\s+100%/.test(size)) mode = 'STRETCH';\n          else if (size === 'auto' && /repeat/.test(rep) && !/no-repeat/.test(rep)) mode = 'TILE';\n          fills.push({ type: 'IMAGE', imageId: this.img(url[1]), scaleMode: mode });\n        } else {\n          const g = parseGradient(layers[i], box.w, box.h);\n          if (g) fills.push(g);\n        }\n      }\n    }\n    return fills;\n  }\n}\n\n// Reads a 2D rotation (with no real scale or skew) from a computed transform; null for anything else.\nfunction rotationOf(s) {\n  const m = /^matrix\\(([^)]+)\\)$/.exec(s.transform.trim());\n  if (!m) return null;\n  const [a, b, c, d, e, f] = m[1].split(',').map(Number);\n  if ([a, b, c, d, e, f].some((v) => !isFinite(v))) return null;\n  if (Math.abs(b) < 1e-4 && Math.abs(c) < 1e-4) return null; // translate / scale only: the box already shows it\n  const sx = Math.hypot(a, b), sy = Math.hypot(c, d);\n  if (Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02 || a * d - b * c <= 0) return null;\n  const o = (s.transformOrigin || '0 0').split(' ').map(parseFloat);\n  return { a: a / sx, b: b / sx, c: c / sy, d: d / sy, e, f, ox: o[0] || 0, oy: o[1] || 0 };\n}\n\n/* ===== DOM extractor: images, svg, form controls, list markers ===== */\nObject.assign(Extractor.prototype, {\n  image(el, s, node) {\n    const src = el.currentSrc || el.src;\n    node.name = el.alt ? el.alt.slice(0, 40) : 'Image';\n    if (!src) { this.placeholder(node, node.name); return node; }\n    const cb = contentBox(node, s);\n    const fill = { type: 'IMAGE', imageId: this.img(src), scaleMode: this.fit(s.objectFit) };\n    if (cb.w < node.w - 0.5 || cb.h < node.h - 0.5) {\n      node.children.push({ kind: 'frame', tag: 'img', name: node.name, x: cb.x, y: cb.y, w: cb.w, h: cb.h, fills: [fill],\n        children: [], opacity: 1, radius: node.radius, isImage: true, css: emptyCss() });\n    } else {\n      node.fills.push(fill);\n      node.isImage = true;\n    }\n    node.clip = true;\n    return node;\n  },\n\n  svg(el, node) {\n    if (node.w < 0.5 || node.h < 0.5) return null; // hidden icon sprites and empty helpers\n    try {\n      const markup = serializeSvg(el, this, node.w, node.h);\n      return Object.assign(node, { kind: 'svg', svg: markup, children: [], fills: [], name: el.getAttribute('aria-label') || 'Icon' });\n    } catch (e) { return null; }\n  },\n\n  control(el, s, node, tag) {\n    const type = (el.getAttribute('type') || 'text').toLowerCase();\n    if (tag === 'input' && type === 'hidden') return null;\n    node.name = TAG_LABEL[tag] || tag;\n    if (tag === 'input' && (type === 'checkbox' || type === 'radio')) {\n      const blue = { r: 0, g: 0.46, b: 1, a: 1 };\n      const checked = el.checked;\n      const rr = type === 'radio' ? Math.min(node.w, node.h) / 2 : 3;\n      node.fills = [{ type: 'SOLID', color: checked && type === 'checkbox' ? blue : { r: 1, g: 1, b: 1, a: 1 } }];\n      node.stroke = { color: checked ? blue : { r: 0.46, g: 0.46, b: 0.46, a: 1 }, style: 'solid', weights: [1, 1, 1, 1] };\n      node.radius = [rr, rr, rr, rr];\n      node.name = type === 'radio' ? 'Radio' : 'Checkbox';\n      if (checked) {\n        const w = node.w, h = node.h;\n        const svg = type === 'checkbox'\n          ? `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\" viewBox=\"0 0 16 16\"><path d=\"M3.5 8.5l3 3 6-7\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>`\n          : `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\" viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"4\" fill=\"#0075ff\"/><\/svg>`;\n        node.children.push({ kind: 'svg', name: 'Check', svg, x: node.x, y: node.y, w, h });\n      }\n      return node;\n    }\n    if (tag === 'input' && ['range', 'color', 'file', 'image'].includes(type)) return node;\n    const isBtn = ['submit', 'button', 'reset'].includes(type);\n    let text = '', placeholder = false;\n    if (tag === 'select') text = el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].text : '';\n    else if (isBtn) text = el.value || (type === 'submit' ? 'Submit' : type === 'reset' ? 'Reset' : '');\n    else { text = el.value; if (!text) { text = el.getAttribute('placeholder') || ''; placeholder = true; } }\n    if (type === 'password' && !placeholder) text = '•'.repeat(text.length);\n    const cb = contentBox(node, s);\n    if (text) {\n      const st = this.textStyle(s, 'NONE');\n      if (placeholder) { const pc = parseColor(this.cs(el, '::placeholder').color); if (pc) st.color = pc; }\n      const lh = st.lh || st.size * 1.2;\n      const isArea = tag === 'textarea';\n      const right = tag === 'select' ? 18 : 0;\n      node.children.push({\n        kind: 'text', name: text.slice(0, 40), segments: [{ text: isArea ? text : text.replace(/\\n/g, ' '), style: st }],\n        x: cb.x, y: isArea ? cb.y : cb.y + (cb.h - lh) / 2, w: Math.max(1, cb.w - right), h: lh,\n        align: isBtn ? 'CENTER' : mapAlign(s.textAlign), autoWidth: false, lines: 1, singleLine: !isArea,\n      });\n    }\n    if (tag === 'select') {\n      node.children.push({ kind: 'svg', name: 'Chevron', x: node.x + node.w - px(s.borderRightWidth) - 18, y: node.y + node.h / 2 - 5, w: 10, h: 10,\n        svg: `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\" viewBox=\"0 0 10 10\"><path d=\"M2 3.5l3 3 3-3\" fill=\"none\" stroke=\"${s.color}\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>` });\n    }\n    return node;\n  },\n\n  marker(el, s, box) {\n    const type = s.listStyleType;\n    let text;\n    if (type === 'disc') text = '•';\n    else if (type === 'circle') text = '◦';\n    else if (type === 'square') text = '▪';\n    else if (/decimal|numeric/.test(type)) {\n      const parent = el.parentElement;\n      let idx = 1;\n      if (parent) {\n        const start = parent.tagName === 'OL' && parent.hasAttribute('start') ? parseInt(parent.getAttribute('start'), 10) || 1 : 1;\n        idx = start + [...parent.children].filter((c) => this.cs(c).display === 'list-item').indexOf(el);\n      }\n      text = idx + '.';\n    } else if (type.startsWith('\"')) text = type.slice(1, -1);\n    else return null;\n    if (s.listStylePosition === 'inside') return null;\n    const st = this.textStyle(s, 'NONE');\n    const cb = contentBox(box, s);\n    const lh = st.lh || st.size * 1.2;\n    const w = st.size * 3;\n    let top = cb.y;\n    try {\n      const range = this.doc.createRange(); range.selectNodeContents(el);\n      const r = [...range.getClientRects()].find((q) => q.width > 0 && q.height > 0);\n      if (r) top = r.top + this.sy - (lh - r.height) / 2;\n    } catch (e) { /* ignore */ }\n    return { kind: 'text', name: 'Marker', segments: [{ text, style: st }], x: cb.x - w - st.size * 0.35, y: top,\n      w, h: lh, align: 'RIGHT', autoWidth: false, lines: 1, singleLine: true, absolute: true };\n  },\n});\n\n/* ===== DOM extractor: text detection and styles ===== */\nObject.assign(Extractor.prototype, {\n  hasBox(el, s) {\n    const bg = parseColor(s.backgroundColor);\n    if (!isClipText(s) && ((bg && bg.a > 0) || (s.backgroundImage && s.backgroundImage !== 'none'))) return true;\n    for (const k of ['Top', 'Right', 'Bottom', 'Left']) {\n      if (px(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none') {\n        const c = parseColor(s['border' + k + 'Color']); if (c && c.a > 0) return true;\n      }\n    }\n    if (parseShadows(s.boxShadow).length) return true;\n    if (px(s.paddingLeft) > 2 || px(s.paddingRight) > 2 || px(s.marginLeft) > 2 || px(s.marginRight) > 2) return true;\n    if (s.opacity !== '1') return true;\n    return false;\n  },\n\n  // True when every descendant is plain inline text, so the element becomes one text layer.\n  inlineOnly(el) {\n    for (const n of el.children) {\n      const tag = n.tagName.toLowerCase();\n      if (SKIP.has(tag) || tag === 'br' || tag === 'wbr') continue;\n      const s = this.cs(n);\n      if (s.display === 'none') continue;\n      if (REPLACED.has(tag)) return false;\n      if (s.display !== 'inline' && s.display !== 'contents') return false;\n      if (s.position === 'absolute' || s.position === 'fixed') return false;\n      if (s.visibility !== 'visible') return false;\n      if (this.hasBox(n, s)) return false;\n      if (s.transform && s.transform !== 'none') return false;\n      if (!this.inlineOnly(n)) return false;\n    }\n    return true;\n  },\n});\n\n/* ===== DOM extractor: text runs ===== */\nObject.assign(Extractor.prototype, {\n  textStyle(s, deco, clipFills) {\n    const fillColor = s.webkitTextFillColor && s.webkitTextFillColor !== s.color ? s.webkitTextFillColor : s.color;\n    const color = parseColor(fillColor) || { r: 0, g: 0, b: 0, a: 1 };\n    const st = {\n      family: s.fontFamily, weight: parseInt(s.fontWeight, 10) || 400, italic: /italic|oblique/.test(s.fontStyle),\n      size: Math.max(1, px(s.fontSize)), lh: s.lineHeight === 'normal' ? null : px(s.lineHeight),\n      ls: s.letterSpacing === 'normal' ? 0 : px(s.letterSpacing), color, deco: deco || 'NONE',\n    };\n    if (color.a === 0 && clipFills && clipFills.length) st.fills = clipFills;\n    return st;\n  },\n\n  gather(el, out, deco, clipFills) {\n    for (const n of el.childNodes) {\n      if (n.nodeType === 3) {\n        const ps = this.cs(el);\n        out.push({ text: n.nodeValue, ws: ps.whiteSpace, tt: ps.textTransform, style: this.textStyle(ps, deco, clipFills) });\n      } else if (n.nodeType === 1) {\n        const tag = n.tagName.toLowerCase();\n        if (tag === 'br') { out.push({ text: '\\n', br: true, style: this.textStyle(this.cs(el), deco, clipFills) }); continue; }\n        if (SKIP.has(tag)) continue;\n        const s = this.cs(n);\n        if (s.display === 'none') continue;\n        const cf = isClipText(s) ? this.backgroundFills(s, this.rect(n)) : clipFills;\n        this.gather(n, out, decoOf(s, deco), cf);\n      }\n    }\n  },\n\n  textBlock(el, s, box) {\n    const raw = [];\n    this.gather(el, raw, decoOf(s), isClipText(s) ? this.backgroundFills(s, box) : null);\n    const segments = normalizeSegments(raw);\n    if (!segments.length) return null;\n    const range = this.doc.createRange();\n    range.selectNodeContents(el);\n    return this.textFromRange(range, segments, s, box, true);\n  },\n\n  // A bare text run between other elements. Its range skips the spaces the browser collapses away\n  // (so it starts where the first letter is drawn), and it is split into one layer per line because\n  // a run that starts mid-line can't be one Figma text box.\n  looseText(textNode, parent) {\n    const s = this.cs(parent);\n    if (s.visibility !== 'visible') return null;\n    const v = textNode.nodeValue;\n    const pre = /^(pre|pre-wrap|break-spaces)$/.test(s.whiteSpace);\n    let a = 0, b = v.length;\n    if (!pre) { while (a < b && /\\s/.test(v[a])) a++; while (b > a && /\\s/.test(v[b - 1])) b--; }\n    if (a >= b) return null;\n    const lines = pre ? [[a, b]] : this.lineSpans(textNode, a, b);\n    const out = [];\n    for (const [i, j] of lines) {\n      const segments = normalizeSegments([{ text: v.slice(i, j), ws: s.whiteSpace, tt: s.textTransform, style: this.textStyle(s, decoOf(s)) }]);\n      if (!segments.length) continue;\n      const range = this.doc.createRange();\n      range.setStart(textNode, i); range.setEnd(textNode, j);\n      const t = this.textFromRange(range, segments, s, null, false);\n      if (t) out.push(t);\n    }\n    return out.length ? (out.length === 1 ? out[0] : out) : null;\n  },\n\n  // Splits [a, b) of a text node into the pieces that sit on each rendered line.\n  lineSpans(textNode, a, b) {\n    const v = textNode.nodeValue, range = this.doc.createRange();\n    const words = [];\n    const re = /\\S+/g; re.lastIndex = a;\n    let m;\n    while ((m = re.exec(v)) && m.index < b) {\n      const e = Math.min(b, m.index + m[0].length);\n      range.setStart(textNode, m.index); range.setEnd(textNode, e);\n      const r = range.getClientRects()[0];\n      words.push({ i: m.index, j: e, top: r ? r.top : NaN, bottom: r ? r.bottom : NaN, left: r ? r.left : NaN });\n    }\n    if (words.length < 2) return [[a, b]];\n    const spans = [];\n    let cur = { i: words[0].i, j: words[0].j, w: words[0] };\n    for (let k = 1; k < words.length; k++) {\n      const w = words[k], p = cur.w;\n      const newLine = w.top >= p.bottom - 1 || w.left < p.left - 1;\n      if (newLine) { spans.push([cur.i, cur.j]); cur = { i: w.i, j: w.j, w }; } else { cur.j = w.j; cur.w = w; }\n    }\n    spans.push([cur.i, cur.j]);\n    return spans;\n  },\n});\n\n/* ===== DOM extractor: text geometry ===== */\nExtractor.prototype.textFromRange = function (range, segments, s, box, isBlock) {\n  const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);\n  if (!rects.length) return null;\n  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;\n  for (const r of rects) { x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }\n  const b = { x: x0 + this.sx, y: y0 + this.sy, w: x1 - x0, h: y1 - y0 };\n  const sorted = rects.slice().sort((a, c) => a.top - c.top);\n  let lines = 0, bottom = -Infinity, firstH = 0;\n  for (const r of sorted) {\n    if (r.top + r.height / 2 > bottom) { lines++; bottom = r.bottom; if (lines === 1) firstH = r.height; }\n    else { bottom = Math.max(bottom, r.bottom); if (lines === 1) firstH = Math.max(firstH, r.height); }\n  }\n  const fullText = segments.map((g) => g.text).join('');\n  const hasBreak = fullText.includes('\\n');\n  let align = mapAlign(s.textAlign);\n  const nowrap = s.whiteSpace === 'nowrap' || s.whiteSpace === 'pre';\n  const cb = isBlock && box ? contentBox(box, s) : null;\n  let x, w, autoWidth, anchor = 'LEFT';\n  // One line in the browser = an auto-width layer in Figma, so it can't wrap if Figma's font is wider.\n  // anchor remembers where the line sat (left/centre/right) so it is placed the same way.\n  if (lines <= 1 && !hasBreak) {\n    x = b.x; w = b.w; autoWidth = true;\n    if (isBlock && cb && (align === 'CENTER' || align === 'RIGHT')) anchor = align;\n    align = 'LEFT';\n  } else if (!isBlock) { x = b.x; w = b.w; autoWidth = false; align = 'LEFT'; }\n  else if (nowrap || !cb || cb.w < b.w - 1) { x = b.x; w = b.w; autoWidth = false; }\n  else { x = cb.x; w = cb.w; autoWidth = false; }\n  const lh = segments[0].style.lh;\n  const y = lh ? b.y - (lh - firstH) / 2 : b.y;\n  const h = lh ? Math.max(lines * lh, 1) : b.h;\n  const node = { kind: 'text', name: fullText.replace(/\\s+/g, ' ').trim().slice(0, 40) || 'Text', segments, x, y, w: Math.max(1, w), h,\n    align, anchor, autoWidth, lines, singleLine: lines <= 1 && !hasBreak };\n  const sh = parseShadows(s.textShadow, true);\n  if (sh.length) node.effects = sh;\n  return node;\n};\n\nfunction transformText(t, tt) {\n  if (tt === 'uppercase') return t.toUpperCase();\n  if (tt === 'lowercase') return t.toLowerCase();\n  if (tt === 'capitalize') return t.replace(/(^|[\\s (\\-\"'])(\\p{L})/gu, (m, a, c) => a + c.toUpperCase());\n  return t;\n}\n\n/* ===== Whitespace handling: CSS collapsing + text-transform, then merge same-style runs ===== */\nfunction normalizeSegments(raw) {\n  const out = [];\n  let lineStart = true;\n  const endsSpace = () => out.length && / $/.test(out[out.length - 1].text);\n  const trimEnd = () => {\n    while (out.length) {\n      const last = out[out.length - 1];\n      if (last.pre) break;\n      last.text = last.text.replace(/ +$/, '');\n      if (last.text) break;\n      out.pop();\n    }\n  };\n  for (const sg of raw) {\n    if (sg.br) { trimEnd(); out.push({ text: '\\n', style: sg.style, pre: true }); lineStart = true; continue; }\n    let t = sg.text;\n    const ws = sg.ws || 'normal';\n    const collapse = ws === 'normal' || ws === 'nowrap' || ws === 'pre-line';\n    if (ws === 'normal' || ws === 'nowrap') t = t.replace(/[\\t\\n\\r\\f ]+/g, ' ');\n    else if (ws === 'pre-line') t = t.replace(/[\\t\\f ]+/g, ' ').replace(/ ?\\n ?/g, '\\n');\n    else t = t.replace(/\\r\\n?/g, '\\n');\n    if (collapse && (lineStart || endsSpace())) t = t.replace(/^ /, '');\n    if (!t) continue;\n    t = transformText(t, sg.tt);\n    out.push({ text: t, style: sg.style, pre: !collapse });\n    lineStart = t.endsWith('\\n');\n  }\n  trimEnd();\n  while (out.length && out[out.length - 1].text === '\\n') out.pop();\n  if (out.length && out[0].pre) out[0].text = out[0].text.replace(/^\\n/, '');\n  if (out.length && out[out.length - 1].pre) out[out.length - 1].text = out[out.length - 1].text.replace(/\\n+$/, '');\n  const merged = [];\n  for (const sg of out) {\n    if (!sg.text) continue;\n    const prev = merged[merged.length - 1];\n    if (prev && JSON.stringify(prev.style) === JSON.stringify(sg.style)) prev.text += sg.text;\n    else merged.push({ text: sg.text, style: sg.style });\n  }\n  return merged;\n}\n\n/* ===== Inline SVG: bake computed colors into attributes ===== */\nconst SVG_PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-opacity',\n  'fill-opacity', 'fill-rule', 'opacity', 'stop-color', 'stop-opacity', 'font-family', 'font-size', 'font-weight'];\nconst SVG_NONSHAPE = ['svg', 'defs', 'clippath', 'mask', 'lineargradient', 'radialgradient', 'pattern', 'filter', 'title', 'desc', 'symbol', 'style', 'metadata', 'stop'];\n\nfunction serializeSvg(el, ex, w, h) {\n  const clone = el.cloneNode(true);\n  const orig = [el, ...el.querySelectorAll('*')];\n  const copies = [clone, ...clone.querySelectorAll('*')];\n  orig.forEach((o, i) => {\n    const c = copies[i];\n    if (!c) return;\n    const s = ex.win.getComputedStyle(o);\n    const tag = o.tagName.toLowerCase();\n    if (!SVG_NONSHAPE.includes(tag) || i === 0 || tag === 'stop') {\n      for (const p of SVG_PROPS) {\n        let v = s.getPropertyValue(p);\n        if (!v) continue;\n        if ((tag === 'stop') !== p.startsWith('stop')) continue;\n        if (p.startsWith('font') && tag !== 'text' && tag !== 'tspan') continue;\n        if ((p === 'opacity' || p === 'stroke-opacity' || p === 'fill-opacity') && v === '1') continue;\n        if (p === 'stroke-dasharray' && v === 'none') continue;\n        if (p.startsWith('stroke-') && s.stroke === 'none') continue;\n        if (p === 'stroke-width' || p === 'font-size') v = String(parseFloat(v));\n        if (p === 'fill' || p === 'stroke' || p === 'stop-color') {\n          // Plain hex colours (+ a separate opacity) are what every SVG importer understands.\n          const col = /^(rgb|hsl|oklch|lab|lch|color|#)/.test(v) ? parseColor(v) : null;\n          if (col) {\n            c.setAttribute(p, hexOf(col));\n            if (col.a < 1) {\n              const op = p === 'stop-color' ? 'stop-opacity' : p + '-opacity';\n              const base = parseFloat(s.getPropertyValue(op));\n              c.setAttribute(op, String(Math.round(col.a * (isFinite(base) ? base : 1) * 1000) / 1000));\n            }\n            continue;\n          }\n        }\n        c.setAttribute(p, v.replace(/url\\(\"?(#[^\")]+)\"?\\)/, 'url($1)'));\n      }\n    }\n    c.removeAttribute('class');\n    c.removeAttribute('style');\n  });\n  // Icon sprites: copy <use> targets that live outside this svg.\n  const defs = [];\n  clone.querySelectorAll('use').forEach((u) => {\n    const ref = u.getAttribute('href') || u.getAttribute('xlink:href') || '';\n    if (!ref.startsWith('#')) return;\n    try { if (clone.querySelector(ref)) return; } catch (e) { return; }\n    const target = ex.doc.querySelector(ref);\n    if (target) defs.push(target.cloneNode(true));\n  });\n  if (defs.length) {\n    const d = ex.doc.createElementNS('http://www.w3.org/2000/svg', 'defs');\n    defs.forEach((x) => d.appendChild(x));\n    clone.insertBefore(d, clone.firstChild);\n  }\n  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');\n  if (!clone.getAttribute('viewBox') && el.viewBox && el.viewBox.baseVal && el.viewBox.baseVal.width) {\n    const v = el.viewBox.baseVal; clone.setAttribute('viewBox', `${v.x} ${v.y} ${v.width} ${v.height}`);\n  }\n  if (!clone.getAttribute('viewBox')) clone.setAttribute('viewBox', `0 0 ${w} ${h}`);\n  clone.setAttribute('width', String(Math.max(0.01, Math.round(w * 1000) / 1000)));\n  clone.setAttribute('height', String(Math.max(0.01, Math.round(h * 1000) / 1000)));\n  return new XMLSerializer().serializeToString(clone);\n}\n\n\n/* Icon sprites (<svg><use href=\"#icon\"/><\/svg>) render through a hidden shadow copy of a <symbol>.\n   Figma's SVG import can't size or colour those, so before extracting we replace every <use> in the\n   live page with a real copy of what it shows: a <g> scaled from the symbol's viewBox into the use's box.\n   The copy inherits colours from the same place the shadow copy did, so it looks identical. */\nconst SVGNS = 'http://www.w3.org/2000/svg';\nfunction meetTransform(vb, par, x, y, w, h) {\n  par = (par || '').trim();\n  let sx = w / vb.width, sy = h / vb.height, tx = x, ty = y;\n  if (!/^none/.test(par)) {\n    const k = /slice/.test(par) ? Math.max(sx, sy) : Math.min(sx, sy);\n    const ax = /xMin/.test(par) ? 0 : /xMax/.test(par) ? 1 : 0.5, ay = /YMin/.test(par) ? 0 : /YMax/.test(par) ? 1 : 0.5;\n    tx += (w - vb.width * k) * ax; ty += (h - vb.height * k) * ay; sx = sy = k;\n  }\n  const r = (v) => Math.round(v * 1e6) / 1e6;\n  return `matrix(${r(sx)} 0 0 ${r(sy)} ${r(tx - vb.x * sx)} ${r(ty - vb.y * sy)})`;\n}\n\nfunction viewportSize(el) {\n  const svg = el.ownerSVGElement || el.closest('svg');\n  if (!svg) return { w: 0, h: 0 };\n  const vb = svg.viewBox && svg.viewBox.baseVal;\n  if (vb && vb.width) return { w: vb.width, h: vb.height };\n  const r = svg.getBoundingClientRect();\n  return { w: r.width, h: r.height };\n}\n\nExtractor.prototype.expandUses = function () {\n  const doc = this.doc;\n  for (let pass = 0; pass < 4; pass++) {\n    const uses = [...doc.querySelectorAll('use')].filter((u) => !u.closest('symbol, defs'));\n    if (!uses.length) return;\n    let changed = false;\n    for (const u of uses) {\n      const ref = u.getAttribute('href') || u.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '';\n      if (!ref.startsWith('#')) continue;\n      const target = doc.getElementById(ref.slice(1));\n      if (!target) continue;\n      const g = doc.createElementNS(SVGNS, 'g');\n      for (const a of [...u.attributes]) {\n        if (/^(href|xlink:href|x|y|width|height|transform)$/.test(a.name)) continue;\n        g.setAttribute(a.name, a.value);\n      }\n      const x = u.x.baseVal.value || 0, y = u.y.baseVal.value || 0;\n      const own = u.getAttribute('transform') || '';\n      const tag = target.tagName.toLowerCase();\n      let inner;\n      if ((tag === 'symbol' || tag === 'svg') && target.viewBox && target.viewBox.baseVal && target.viewBox.baseVal.width) {\n        const vp = viewportSize(u);\n        const w = u.hasAttribute('width') ? u.width.baseVal.value : (tag === 'svg' && target.width.baseVal.value) || vp.w;\n        const h = u.hasAttribute('height') ? u.height.baseVal.value : (tag === 'svg' && target.height.baseVal.value) || vp.h;\n        const host = u.parentNode;\n        const simple = host && host.tagName && host.tagName.toLowerCase() === 'svg' && !host.getAttribute('viewBox') &&\n          host.children.length === 1 && !own && !x && !y && !u.hasAttribute('width') && !u.hasAttribute('height');\n        if (simple) {\n          // The common icon case (<svg class=\"icon\"><use href=\"#x\"/><\/svg>): give the svg the symbol's\n          // viewBox, exactly like a normal inline icon, so no extra transform is needed.\n          const vb = target.viewBox.baseVal;\n          host.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.width} ${vb.height}`);\n          const par = target.getAttribute('preserveAspectRatio');\n          if (par) host.setAttribute('preserveAspectRatio', par);\n        } else {\n          g.setAttribute('transform', (own + ' ' + meetTransform(target.viewBox.baseVal, target.getAttribute('preserveAspectRatio'), x, y, w, h)).trim());\n        }\n        inner = [...target.childNodes].map((c) => c.cloneNode(true));\n        // Presentation attributes on the symbol itself still apply to its content.\n        for (const a of [...target.attributes]) {\n          if (/^(id|viewBox|preserveAspectRatio|width|height|x|y|class|style)$/i.test(a.name)) continue;\n          if (!g.hasAttribute(a.name)) g.setAttribute(a.name, a.value);\n        }\n      } else {\n        g.setAttribute('transform', (own + (x || y ? ` translate(${x} ${y})` : '')).trim());\n        const c = target.cloneNode(true); c.removeAttribute('id'); inner = [c];\n      }\n      if (tag === 'symbol' || tag === 'svg') {\n        const style = target.getAttribute('style');\n        if (style && !g.getAttribute('style')) g.setAttribute('style', style);\n      }\n      inner.forEach((c) => g.appendChild(c));\n      if (!g.getAttribute('transform')) g.removeAttribute('transform');\n      u.replaceWith(g);\n      changed = true;\n    }\n    if (!changed) return;\n  }\n};\n\nfunction hexOf(c) {\n  const h = (v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0');\n  return '#' + h(c.r) + h(c.g) + h(c.b);\n}\n\n/* ===== Tree simplification ===== */\nfunction deepBounds(n) {\n  if (n.aabb) { n._deep = { x0: n.aabb.x, y0: n.aabb.y, x1: n.aabb.x + n.aabb.w, y1: n.aabb.y + n.aabb.h }; return n._deep; }\n  let x0 = n.x, y0 = n.y, x1 = n.x + n.w, y1 = n.y + n.h;\n  for (const c of n.children || []) {\n    const b = c._deep || deepBounds(c);\n    x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1);\n  }\n  n._deep = { x0, y0, x1, y1 };\n  return n._deep;\n}\n\nfunction sameRect(a, b) { return Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.w - b.w) < 1 && Math.abs(a.h - b.h) < 1; }\n\nfunction simplify(node, mode) {\n  if (!node || node.kind !== 'frame') return node;\n  node.children = node.children.map((c) => simplify(c, mode)).filter(Boolean);\n  const b = deepBounds(node);\n  const overflows = b.x0 < node.x - 0.5 || b.y0 < node.y - 0.5 || b.x1 > node.x + node.w + 0.5 || b.y1 > node.y + node.h + 0.5;\n  // Rounded boxes that clip still need the clip when a child reaches into a corner (an image or\n  // illustration filling a rounded card), even though nothing sticks out of the box itself.\n  const r = node.radius || [0, 0, 0, 0];\n  const cornerChild = r.some((v) => v > 0.5) && (node.children || []).some((c) => c.kind !== 'text' &&\n    (c.x < node.x + Math.max(r[0], r[3]) - 0.5 || c.x + c.w > node.x + node.w - Math.max(r[1], r[2]) + 0.5) &&\n    (c.y < node.y + Math.max(r[0], r[1]) - 0.5 || c.y + c.h > node.y + node.h - Math.max(r[2], r[3]) + 0.5));\n  if (!overflows && !node.isImage && !cornerChild) node.clip = false;\n  node.visual = !!(node.isRoot || node.rot || node.fills.length || node.stroke || node.borderSides || (node.effects && node.effects.length) || node.clip);\n  if (!node.visual) {\n    if (!node.children.length) return null;\n    if (node.children.length === 1) {\n      const c = node.children[0];\n      // Auto layout: a plain wrapper around one text block becomes a fixed-width text layer.\n      const pad = node.css ? node.css.pad : [0, 0, 0, 0];\n      if (mode === 'auto' && c.kind === 'text' && !c.absolute && pad.every((v) => Math.abs(v) < 0.5) && node.opacity === 1 &&\n          Math.abs(c.y - node.y) <= 3 && Math.abs(c.y + c.h - node.y - node.h) <= 3 && c.x >= node.x - 1 && c.x + c.w <= node.x + node.w + 1) {\n        // Centred/right single lines in a wide wrapper keep the wrapper's width (with room to spare);\n        // tight wrappers keep the auto-width text so it can't wrap.\n        if (!c.autoWidth) { c.x = node.x; c.w = node.w; }\n        else if (c.anchor && c.anchor !== 'LEFT' && node.w - c.w > 8) {\n          c.x = node.x; c.w = node.w; c.autoWidth = false; c.align = c.anchor;\n        }\n        if (node.absolute) c.absolute = true;\n        c.css = node.css;\n        return c;\n      }\n      if (mode === 'group' || sameRect(c, node)) {\n        if (node.opacity < 1) c.opacity = (c.opacity || 1) * node.opacity;\n        if (node.absolute) c.absolute = true;\n        if (c.css && node.css && node.css.grow && !c.css.grow) c.css.grow = node.css.grow;\n        if (c.kind === 'frame' && /^(Container|Span)$/.test(c.name) && !/^(Container|Span)$/.test(node.name)) c.name = node.name;\n        return c;\n      }\n    }\n  }\n  return node;\n}\n\nfunction cleanTree(n) {\n  delete n._deep; delete n._z;\n  for (const c of n.children || []) cleanTree(c);\n}\n\nfunction countNodes(n) { let c = 1; for (const k of n.children || []) c += countNodes(k); return c; }\n\n/* ===== Auto layout inference, checked against the real geometry ===== */\nconst TOL = 1.5;\nfunction round2(v) { return Math.round(v * 100) / 100; }\n\nfunction applyAutoLayout(node) {\n  if (!node || node.kind !== 'frame') return;\n  for (const c of node.children) applyAutoLayout(c);\n  if (!node.children.length || node.isImage) return;\n  const L = inferLayout(node);\n  if (L) node.layout = L;\n}\n\nfunction inferLayout(node) {\n  const css = node.css || emptyCss();\n  const flow = node.children.filter((c) => !c.absolute);\n  if (!flow.length) return null;\n  const isFlex = /flex/.test(css.display);\n  const isGrid = /grid/.test(css.display);\n  const dirs = isFlex ? [/column/.test(css.dir) ? 'V' : 'H'] : ['V', 'H'];\n  for (const d of dirs) {\n    const L = tryStack(node, flow, d, css.pad.slice(), css, isFlex);\n    if (L) return L;\n  }\n  if ((isFlex && /wrap/.test(css.wrap) && !/column/.test(css.dir)) || isGrid || !isFlex) {\n    const L = tryWrap(node, flow, css.pad.slice(), css);\n    if (L) return L;\n  }\n  return null;\n}\n\nfunction axisInfo(d) {\n  return d === 'V'\n    ? { pos: 'y', size: 'h', cpos: 'x', csize: 'w', pStart: 0, pEnd: 2, cStart: 3, cEnd: 1 }\n    : { pos: 'x', size: 'w', cpos: 'y', csize: 'h', pStart: 3, pEnd: 1, cStart: 0, cEnd: 2 };\n}\n\nfunction pickCounter(cls) {\n  const non = cls.filter((c) => c !== 'STRETCH');\n  if (non.includes('X')) return null;\n  if (!non.length) return 'MIN';\n  const u = [...new Set(non)];\n  return u.length === 1 ? u[0] : null;\n}\n\n// Classifies each child's cross-axis alignment. CSS align-items decides which reading wins when several fit.\nfunction classifyCross(kids, A, start, end, css, horiz) {\n  const al = css && /flex/.test(css.display) ? css.align || '' : '';\n  let order = ['STRETCH', 'MIN', 'MAX', 'CENTER'];\n  if (/center/.test(al)) order = ['CENTER', 'STRETCH', 'MIN', 'MAX'];\n  else if (/(flex-)?start|baseline/.test(al)) order = ['MIN', 'STRETCH', 'CENTER', 'MAX'];\n  else if (/end/.test(al)) order = ['MAX', 'STRETCH', 'CENTER', 'MIN'];\n  return kids.map((k) => {\n    const tol = k.kind === 'text' ? 3 : TOL;\n    const l = k[A.cpos] - start, r = end - (k[A.cpos] + k[A.csize]);\n    const fits = {\n      STRETCH: Math.abs(l) <= tol && Math.abs(r) <= tol && !(k.kind === 'text' && (horiz || k.autoWidth)) && k.kind !== 'svg',\n      MIN: Math.abs(l) <= tol,\n      MAX: Math.abs(r) <= tol,\n      CENTER: Math.abs(l - r) <= tol * 1.5,\n    };\n    return order.find((o) => fits[o]) || 'X';\n  });\n}\n\nfunction pickCounterFrom(kids, A, start, end, css, horiz) {\n  let cls = classifyCross(kids, A, start, end, css, horiz);\n  let ca = pickCounter(cls);\n  if (ca) return { cls, ca };\n  // A child that fits several alignments may still agree with the others: try each candidate.\n  for (const cand of ['CENTER', 'MIN', 'MAX']) {\n    const tolOk = kids.every((k) => {\n      const tol = k.kind === 'text' ? 3 : TOL;\n      const l = k[A.cpos] - start, r = end - (k[A.cpos] + k[A.csize]);\n      const st = Math.abs(l) <= tol && Math.abs(r) <= tol && !(k.kind === 'text' && (horiz || k.autoWidth)) && k.kind !== 'svg';\n      if (cand === 'CENTER') return Math.abs(l - r) <= tol * 1.5 || st;\n      if (cand === 'MIN') return Math.abs(l) <= tol || st;\n      return Math.abs(r) <= tol || st;\n    });\n    if (tolOk) {\n      cls = kids.map((k) => {\n        const tol = k.kind === 'text' ? 3 : TOL;\n        const l = k[A.cpos] - start, r = end - (k[A.cpos] + k[A.csize]);\n        const fitsCand = cand === 'CENTER' ? Math.abs(l - r) <= tol * 1.5 : cand === 'MIN' ? Math.abs(l) <= tol : Math.abs(r) <= tol;\n        return fitsCand ? cand : 'STRETCH';\n      });\n      return { cls, ca: cand };\n    }\n  }\n  return { cls, ca: null };\n}\n\n/* ===== Auto layout: single row / column ===== */\nfunction tryStack(node, flow, d, P, css, isFlex) {\n  const A = axisInfo(d);\n  const kids = flow.slice().sort((a, b) => a[A.pos] - b[A.pos]);\n  for (let i = 1; i < kids.length; i++) {\n    if (kids[i][A.pos] < kids[i - 1][A.pos] + kids[i - 1][A.size] - TOL) return null;\n  }\n  const innerStart = node[A.pos] + P[A.pStart];\n  const innerEnd = node[A.pos] + node[A.size] - P[A.pEnd];\n  const gaps = [];\n  for (let i = 1; i < kids.length; i++) gaps.push(kids[i][A.pos] - (kids[i - 1][A.pos] + kids[i - 1][A.size]));\n  let spacing;\n  let extras = null; // per-child extra gap when margins differ (CSS margins have no direct Figma equivalent)\n  if (gaps.length) {\n    const tol = kids.some((k) => k.kind === 'text') ? 2.5 : TOL;\n    if (Math.max(...gaps) - Math.min(...gaps) > tol) {\n      if (Math.min(...gaps) < -TOL) return null;\n      spacing = Math.max(0, Math.min(...gaps));\n      extras = [0].concat(gaps.map((g) => (g - spacing > TOL ? g - spacing : 0)));\n    } else spacing = Math.max(0, gaps.reduce((a, b) => a + b, 0) / gaps.length);\n  } else spacing = d === 'V' ? css.rowGap : css.colGap;\n  const startOff = kids[0][A.pos] - innerStart;\n  const last = kids[kids.length - 1];\n  const endOff = innerEnd - (last[A.pos] + last[A.size]);\n  const j = css.justify || '';\n  let pa = 'MIN';\n  if (isFlex && /center|space-(around|evenly)/.test(j) && Math.abs(startOff - endOff) <= TOL * 2) pa = 'CENTER';\n  else if (isFlex && /end$/.test(j) && Math.abs(endOff) <= TOL) pa = 'MAX';\n  else if (isFlex && /space-between/.test(j) && kids.length > 1 && Math.abs(startOff) <= TOL && Math.abs(endOff) <= TOL) pa = 'SPACE_BETWEEN';\n  if (extras && pa !== 'MIN') return null;\n  if (pa === 'MIN') {\n    if (startOff < -TOL) return null;\n    P[A.pStart] += Math.max(0, startOff);\n    // A last child's bottom margin becomes padding so the frame can hug its content.\n    if (d === 'V' && endOff > 0 && endOff <= 48) P[A.pEnd] += endOff;\n  }\n  const cStart = node[A.cpos] + P[A.cStart];\n  const cEnd = node[A.cpos] + node[A.csize] - P[A.cEnd];\n  const horiz = d === 'H';\n  let { cls, ca } = pickCounterFrom(kids, A, cStart, cEnd, css, horiz);\n  if (!ca) {\n    // Shared margins: fold them into the padding.\n    const a = Math.max(0, Math.min(...kids.map((k) => k[A.cpos] - cStart)));\n    const b = Math.max(0, Math.min(...kids.map((k) => cEnd - (k[A.cpos] + k[A.csize]))));\n    if (a > 0 || b > 0) {\n      ({ cls, ca } = pickCounterFrom(kids, A, cStart + a, cEnd - b, css, horiz));\n      if (ca) { P[A.cStart] += a; P[A.cEnd] += b; }\n    }\n  }\n  if (!ca || P.some((p) => p < -0.5)) return null;\n  let growIndex = -1;\n  if (isFlex && pa === 'MIN') {\n    const growers = kids.filter((k) => k.css && k.css.grow > 0);\n    if (growers.length === 1) {\n      const g = growers[0];\n      const others = kids.filter((k) => k !== g).reduce((acc, k) => acc + k[A.size], 0);\n      const free = (node[A.size] - P[A.pStart] - P[A.pEnd]) - others - spacing * (kids.length - 1);\n      if (Math.abs(free - g[A.size]) <= TOL) growIndex = kids.indexOf(g);\n    }\n  }\n  let finalKids = kids;\n  if (extras) finalKids = kids.map((k, i) => (extras[i] ? addLeadingSpace(k, extras[i], A, d) : k));\n  node.children = finalKids.concat(node.children.filter((c) => c.absolute));\n  return {\n    mode: d === 'V' ? 'VERTICAL' : 'HORIZONTAL', spacing: round2(spacing), pa, ca,\n    pad: P.map((v) => round2(Math.max(0, v))), childAlign: cls.map((c) => (c === 'STRETCH' ? 'STRETCH' : 'INHERIT')), growIndex,\n  };\n}\n\n// Gives a child extra space before it: invisible frames just grow, anything else gets a thin wrapper.\nfunction addLeadingSpace(k, extra, A, d) {\n  if (k.kind === 'frame' && !k.visual && !k.isImage) {\n    k[A.pos] -= extra; k[A.size] += extra;\n    if (k.layout) k.layout.pad[A.pStart] = round2(k.layout.pad[A.pStart] + extra);\n    return k;\n  }\n  const pad = [0, 0, 0, 0];\n  pad[A.pStart] = round2(extra);\n  const wrap = { kind: 'frame', tag: 'div', name: k.name, x: k.x, y: k.y, w: k.w, h: k.h, fills: [], children: [k], opacity: 1,\n    visual: false, css: Object.assign(emptyCss(), { grow: k.css ? k.css.grow : 0 }) };\n  wrap[A.pos] -= extra; wrap[A.size] += extra;\n  const stretch = k.kind === 'frame' || (k.kind === 'text' && !k.autoWidth);\n  wrap.layout = { mode: d === 'V' ? 'VERTICAL' : 'HORIZONTAL', spacing: 0, pa: 'MIN', ca: 'MIN', pad, childAlign: [stretch ? 'STRETCH' : 'INHERIT'], growIndex: -1 };\n  return wrap;\n}\n\n/* ===== Auto layout: wrapping grids ===== */\nfunction tryWrap(node, flow, P, css) {\n  if (flow.length < 3) return null;\n  const kids = flow.slice().sort((a, b) => (Math.abs(a.y - b.y) > TOL ? a.y - b.y : a.x - b.x));\n  const rows = [];\n  for (const k of kids) {\n    const row = rows[rows.length - 1];\n    if (row && Math.abs(k.y - row[0].y) <= TOL) row.push(k); else rows.push([k]);\n  }\n  if (rows.length < 2) return null;\n  const innerX = node.x + P[3], innerW = node.w - P[1] - P[3];\n  let colGap = null;\n  for (const row of rows) {\n    if (Math.abs(row[0].x - innerX) > TOL) return null;\n    for (let i = 1; i < row.length; i++) {\n      const g = row[i].x - (row[i - 1].x + row[i - 1].w);\n      if (g < -TOL) return null;\n      if (colGap == null) colGap = g; else if (Math.abs(g - colGap) > TOL) return null;\n    }\n  }\n  if (colGap == null) colGap = css.colGap || 0;\n  let rowGap = null;\n  for (let i = 1; i < rows.length; i++) {\n    const g = rows[i][0].y - Math.max(...rows[i - 1].map((k) => k.y + k.h));\n    if (g < -TOL) return null;\n    if (rowGap == null) rowGap = g; else if (Math.abs(g - rowGap) > TOL) return null;\n  }\n  // Each row must be full, so Figma wraps at exactly the same place.\n  for (let i = 0; i < rows.length - 1; i++) {\n    const row = rows[i];\n    const used = row[row.length - 1].x + row[row.length - 1].w - innerX;\n    if (used + colGap + rows[i + 1][0].w <= innerW + 0.5) return null;\n  }\n  const startOff = rows[0][0].y - (node.y + P[0]);\n  if (startOff < -TOL) return null;\n  P[0] += Math.max(0, startOff);\n  node.children = kids.concat(node.children.filter((c) => c.absolute));\n  return { mode: 'HORIZONTAL', wrap: true, spacing: round2(colGap), counterSpacing: round2(rowGap), pa: 'MIN', ca: 'MIN',\n    pad: P.map((v) => round2(Math.max(0, v))), childAlign: kids.map(() => 'INHERIT'), growIndex: -1 };\n}\n\n/* ===== Images: fetch bytes, convert formats Figma can't read to PNG ===== */\nfunction sniff(b) {\n  if (b[0] === 0x89 && b[1] === 0x50) return 'png';\n  if (b[0] === 0xff && b[1] === 0xd8) return 'jpg';\n  if (b[0] === 0x47 && b[1] === 0x49) return 'gif';\n  const head = new TextDecoder().decode(b.slice(0, 512)).toLowerCase();\n  if (head.includes('<svg') || (head.includes('<?xml') && head.includes('svg'))) return 'svg';\n  return 'other';\n}\n\nasync function rasterize(blob, maxSide) {\n  let bmp;\n  try { bmp = await createImageBitmap(blob); }\n  catch (e) {\n    bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(blob); });\n  }\n  let w = bmp.width || 512, h = bmp.height || 512;\n  const k = Math.min(1, maxSide / Math.max(w, h));\n  w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));\n  const c = document.createElement('canvas'); c.width = w; c.height = h;\n  c.getContext('2d').drawImage(bmp, 0, 0, w, h);\n  const out = await new Promise((r) => c.toBlob(r, 'image/png'));\n  return new Uint8Array(await out.arrayBuffer());\n}\n\nasync function loadOne(url) {\n  let bytes = null;\n  try { const r = await fetch(url); if (r.ok) bytes = new Uint8Array(await r.arrayBuffer()); } catch (e) { /* CORS etc. */ }\n  if (!bytes) {\n    try {\n      const i = await new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = url; });\n      const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;\n      c.getContext('2d').drawImage(i, 0, 0);\n      const b = await new Promise((r) => c.toBlob(r, 'image/png'));\n      bytes = new Uint8Array(await b.arrayBuffer());\n    } catch (e) { return { url }; }\n  }\n  const kind = sniff(bytes);\n  if (kind === 'svg') {\n    const text = new TextDecoder().decode(bytes);\n    let raster = null;\n    try { raster = await rasterize(new Blob([text], { type: 'image/svg+xml' }), 2048); } catch (e) { /* ignore */ }\n    return { bytes: raster, svgText: text, url };\n  }\n  try {\n    if (kind === 'other') return { bytes: await rasterize(new Blob([bytes]), 4096), url };\n    const bmp = await createImageBitmap(new Blob([bytes]));\n    if (Math.max(bmp.width, bmp.height) > 4096) return { bytes: await rasterize(new Blob([bytes]), 4096), url };\n  } catch (e) { if (kind === 'other') return { url }; }\n  return { bytes, url };\n}\n\nconst deadHosts = {};\nfunction hostOf(url) { try { return new URL(url).host; } catch (e) { return ''; } }\n\nasync function loadImages(urls, onProgress) {\n  const out = {};\n  let done = 0;\n  const started = Date.now();\n  const queue = urls.map((u, i) => [u, 'i' + i]);\n  const worker = async () => {\n    while (queue.length) {\n      const [u, id] = queue.shift();\n      const host = /^https?:/i.test(u) ? hostOf(u) : '';\n      if ((host && deadHosts[host] >= 3) || Date.now() - started > 45000) out[id] = { url: u };\n      else {\n        out[id] = await Promise.race([loadOne(u), sleep(10000).then(() => ({ url: u }))]);\n        if (host) deadHosts[host] = out[id].bytes || out[id].svgText ? 0 : (deadHosts[host] || 0) + 1;\n      }\n      done++; if (onProgress) onProgress(done / Math.max(1, urls.length));\n    }\n  };\n  await Promise.all(Array.from({ length: 8 }, worker));\n  return out;\n}\n\n// <img src=\"x.svg\"> becomes real vector layers instead of a bitmap.\nfunction swapSvgImages(node, images) {\n  if (!node) return;\n  if (node.kind === 'frame' && node.isImage && node.fills.length === 1 && !node.stroke && !node.radius && !(node.effects && node.effects.length)) {\n    const f = node.fills[0];\n    const im = f.type === 'IMAGE' && images[f.imageId];\n    if (im && im.svgText) {\n      const fixed = fixSvgSize(im.svgText, node.w, node.h);\n      if (fixed) { node.kind = 'svg'; node.svg = fixed; node.fills = []; node.children = []; return; }\n    }\n  }\n  (node.children || []).forEach((c) => swapSvgImages(c, images));\n}\n\nfunction fixSvgSize(text, w, h) {\n  try {\n    const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;\n    if (!svg || svg.tagName.toLowerCase() !== 'svg') return null;\n    if (!svg.getAttribute('viewBox')) {\n      const ow = parseFloat(svg.getAttribute('width')), oh = parseFloat(svg.getAttribute('height'));\n      if (ow && oh) svg.setAttribute('viewBox', `0 0 ${ow} ${oh}`);\n    }\n    svg.setAttribute('width', String(w)); svg.setAttribute('height', String(h));\n    return new XMLSerializer().serializeToString(svg);\n  } catch (e) { return null; }\n}\n\nfunction stripSvgText(images) {\n  const out = {};\n  for (const k in images) out[k] = images[k].bytes ? { bytes: images[k].bytes } : { url: images[k].url };\n  return out;\n}\n\n\n/* ===== Runs inside the rendered page and posts the layer tree back to the plugin window ===== */\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nfunction send(msg) { msg.__h2f = true; parent.postMessage(msg, '*'); }\n\nasync function settle() {\n  try { await Promise.race([document.fonts.ready, sleep(6000)]); } catch (e) { /* ignore */ }\n  const imgs = [...document.images].filter((i) => !i.complete);\n  if (imgs.length) {\n    await Promise.race([\n      Promise.all(imgs.map((i) => new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); }))),\n      sleep(8000),\n    ]);\n  }\n  await sleep(400); // let page scripts finish\n  try { await Promise.race([document.fonts.ready, sleep(3000)]); } catch (e) { /* ignore */ }\n  try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }\n}\n\nasync function h2fRun() {\n  const opts = window.__H2F_OPTS || { width: window.innerWidth, mode: 'group' };\n  try {\n    send({ type: 'progress', text: 'Loading fonts and images…', pct: 20 });\n    await settle();\n    send({ type: 'progress', text: 'Reading layout and styles…', pct: 30 });\n    const ex = new Extractor(window, document, opts);\n    let tree = ex.run();\n    tree = simplify(tree, opts.mode);\n    if (opts.mode === 'auto') applyAutoLayout(tree);\n    send({ type: 'progress', text: 'Loading images…', pct: 45 });\n    const images = await loadImages(ex.imageUrls, (p) => send({ type: 'progress', text: 'Loading images…', pct: 45 + p * 12 }));\n    swapSvgImages(tree, images);\n    cleanTree(tree);\n    const out = stripSvgText(images);\n    parent.postMessage({ __h2f: true, type: 'result', tree, images: out, stats: { nodes: countNodes(tree) } }, '*');\n  } catch (e) {\n    send({ type: 'error', text: 'Could not read the page: ' + (e && e.message ? e.message : String(e)) });\n  }\n}\n\nif (document.readyState === 'complete') setTimeout(h2fRun, 0);\nelse window.addEventListener('load', () => setTimeout(h2fRun, 0));\n\n})();\n";
+/* ===== UI wiring ===== */
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const post = (msg) => parent.postMessage({ pluginMessage: msg }, '*');
+
+const state = { tab: 'file', files: [], htmlFile: null, mode: 'group', width: 1440, height: 900, busy: false };
+
+function refresh() {
+  const hasInput = state.tab === 'file' ? !!state.htmlFile : $('#code').value.trim().length > 0;
+  $('#convert').disabled = !hasInput || state.busy;
+  $('#pane-file').hidden = state.tab !== 'file';
+  $('#pane-paste').hidden = state.tab !== 'paste';
+  $('#drop').hidden = !!state.htmlFile;
+  $('#file-card').classList.toggle('show', !!state.htmlFile);
+  if (state.htmlFile) {
+    $('#file-name').textContent = relPath(state.htmlFile).split('/').pop();
+    const n = state.files.length - 1;
+    $('#file-meta').textContent = n > 0 ? n + ' linked file' + (n === 1 ? '' : 's') + ' included' : 'Single file';
+  }
+}
+
+function pick(groupSel, el) { [...$(groupSel).children].forEach((c) => c.classList.toggle('on', c === el)); }
+
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.tab = b.dataset.tab; pick('#tabs', b); refresh();
+});
+$('#widths').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.width = +b.dataset.w; state.height = +b.dataset.h;
+  $('#w-custom').value = state.width; pick('#widths', b);
+});
+$('#w-custom').addEventListener('input', () => {
+  const v = Math.round(+$('#w-custom').value);
+  if (v >= 200 && v <= 4000) {
+    state.width = v;
+    state.height = v >= 1024 ? 900 : v >= 600 ? 1024 : 812;
+    [...$('#widths').children].forEach((c) => c.classList.toggle('on', +c.dataset.w === v));
+  }
+});
+$('#modes').addEventListener('click', (e) => {
+  const o = e.target.closest('.opt'); if (!o) return;
+  state.mode = o.dataset.mode; pick('#modes', o);
+});
+$('#code').addEventListener('input', refresh);
+$('#pick-files').addEventListener('click', () => $('#in-files').click());
+$('#pick-folder').addEventListener('click', () => $('#in-folder').click());
+$('#in-files').addEventListener('change', (e) => { setFiles([...e.target.files]); e.target.value = ''; });
+$('#in-folder').addEventListener('change', (e) => { setFiles([...e.target.files]); e.target.value = ''; });
+$('#file-clear').addEventListener('click', () => { state.files = []; state.htmlFile = null; setStatus(null); refresh(); });
+
+const dropEl = $('#drop');
+['dragenter', 'dragover'].forEach((ev) => dropEl.addEventListener(ev, (e) => { e.preventDefault(); dropEl.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => dropEl.addEventListener(ev, (e) => { e.preventDefault(); dropEl.classList.remove('over'); }));
+dropEl.addEventListener('drop', async (e) => {
+  const entries = [...(e.dataTransfer.items || [])].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (entries.length) {
+    const out = [];
+    for (const en of entries) await walkEntry(en, '', out);
+    setFiles(out);
+  } else setFiles([...e.dataTransfer.files]);
+});
+
+function walkEntry(entry, prefix, out) {
+  return new Promise((resolve) => {
+    if (entry.isFile) {
+      entry.file((f) => { f._rel = prefix + f.name; out.push(f); resolve(); }, () => resolve());
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const all = [];
+      const readBatch = () => reader.readEntries(async (batch) => {
+        if (!batch.length) {
+          for (const c of all) await walkEntry(c, prefix + entry.name + '/', out);
+          resolve();
+        } else { all.push(...batch); readBatch(); }
+      }, () => resolve());
+      readBatch();
+    } else resolve();
+  });
+}
+
+function relPath(f) { return String(f._rel || f.webkitRelativePath || f.name).replace(/\\/g, '/'); }
+
+function setFiles(files) {
+  files = files.filter((f) => !/(^|\/)(\.|node_modules\/)/.test(relPath(f)));
+  const htmls = files.filter((f) => /\.html?$/i.test(f.name));
+  if (!htmls.length) { setStatus('No .html file found. Choose an HTML file to convert.', 'err'); return; }
+  htmls.sort((a, b) => {
+    const da = relPath(a).split('/').length, db = relPath(b).split('/').length;
+    if (da !== db) return da - db;
+    return (/^index\.html?$/i.test(a.name) ? 0 : 1) - (/^index\.html?$/i.test(b.name) ? 0 : 1);
+  });
+  state.htmlFile = htmls[0];
+  state.files = files;
+  setStatus(null);
+  refresh();
+}
+
+function setStatus(text, kind, pct) {
+  const s = $('#status');
+  if (text == null) { s.classList.remove('show'); return; }
+  s.classList.add('show');
+  $('#msg').textContent = text;
+  $('#msg').className = 'msg' + (kind ? ' ' + kind : '');
+  $('.bar').style.display = pct == null ? 'none' : 'block';
+  if (pct != null) $('#bar').style.width = Math.max(2, Math.min(100, pct)) + '%';
+}
+
+function finish() { state.busy = false; refresh(); }
+
+$('#convert').addEventListener('click', () => convert().catch((err) => {
+  console.error(err);
+  finish();
+  setStatus('Something went wrong: ' + (err && err.message ? err.message : err), 'err');
+}));
+
+window.addEventListener('message', (e) => {
+  const m = e.data && e.data.pluginMessage;
+  if (!m) return;
+  if (m.type === 'progress') setStatus(m.text, null, 60 + m.value * 40);
+  if (m.type === 'done') {
+    finish();
+    let t = 'Done. Created ' + m.count + ' layers.';
+    if (m.fontNote) t += ' ' + m.fontNote;
+    setStatus(t, 'ok', 100);
+  }
+  if (m.type === 'error') { finish(); setStatus(m.text, 'err'); }
+});
+
+async function convert() {
+  state.busy = true; refresh();
+  setStatus('Reading files…', null, 3);
+  let html, title, assets = null;
+  if (state.tab === 'file') {
+    assets = await buildAssets(state.files, state.htmlFile);
+    html = await state.htmlFile.text();
+    title = state.htmlFile.name.replace(/\.html?$/i, '');
+  } else {
+    html = $('#code').value;
+    title = 'Pasted HTML';
+  }
+  const opts = { width: state.width, height: state.height, mode: state.mode, title };
+  const prepared = await prepareHtml(html, assets, opts);
+  setStatus('Rendering page…', null, 10);
+  const result = await renderAndExtract(prepared.html, Object.assign({}, opts, { onProgress: (t, p) => setStatus(t, null, p) }));
+  setStatus('Building Figma layers…', null, 60);
+  post({ type: 'convert', tree: result.tree, images: result.images, mode: state.mode, stats: result.stats });
+}
+
+/* ===== Local assets, HTML preparation and rendering =====
+   Figma's plugin window has an opaque ("null") origin, so the page is rendered in a nested
+   iframe that we cannot reach into. Local files are therefore inlined as data: URLs and the
+   extractor script runs inside the rendered page, posting its result back to us. */
+function normalizePath(p) {
+  const parts = [];
+  for (const seg of p.split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') parts.pop(); else parts.push(seg);
+  }
+  return parts.join('/');
+}
+function dirOf(p) { const i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); }
+const MIME = { css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml', png: 'image/png',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon',
+  bmp: 'image/bmp', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', json: 'application/json' };
+
+function readDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const ext = file.name.split('.').pop().toLowerCase();
+    const blob = MIME[ext] && file.type !== MIME[ext] ? new Blob([file], { type: MIME[ext] }) : file;
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+async function buildAssets(files, htmlFile) {
+  const byPath = new Map(), byName = new Map(), dataUrls = new Map(), cssText = new Map();
+  for (const f of files) {
+    const p = normalizePath(relPath(f)).toLowerCase();
+    byPath.set(p, f);
+    const base = p.split('/').pop();
+    if (!byName.has(base)) byName.set(base, f);
+  }
+  const htmlDir = dirOf(normalizePath(relPath(htmlFile)));
+
+  function find(ref, baseDir) {
+    if (!ref) return null;
+    ref = ref.trim();
+    if (!ref || /^(data:|blob:|https?:|\/\/|#|mailto:|tel:|javascript:|about:)/i.test(ref)) return null;
+    let clean = ref.split('#')[0].split('?')[0];
+    try { clean = decodeURIComponent(clean); } catch (e) { /* keep */ }
+    if (!clean) return null;
+    const tries = clean.startsWith('/')
+      ? [normalizePath(htmlDir + clean), normalizePath(clean)]
+      : [normalizePath((baseDir ? baseDir + '/' : '') + clean)];
+    for (const t of tries) { const f = byPath.get(t.toLowerCase()); if (f) return f; }
+    const tail = normalizePath(clean).toLowerCase();
+    for (const [k, f] of byPath) if (k === tail || k.endsWith('/' + tail)) return f;
+    return byName.get(tail.split('/').pop()) || null;
+  }
+  // Data URLs for every non-HTML file (CSS gets its own url() rewritten first).
+  for (const f of files) {
+    if (/\.(html?)$/i.test(f.name)) continue;
+    if (/\.css$/i.test(f.name)) continue;
+    if (f.size > 25 * 1024 * 1024) continue;
+    try { dataUrls.set(f, await readDataUrl(f)); } catch (e) { /* skip unreadable */ }
+  }
+  function rewriteCss(css, base) {
+    return css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (m, q, u) => {
+      const f = find(u, base);
+      if (!f || !dataUrls.has(f)) return m;
+      const hash = u.includes('#') ? u.slice(u.indexOf('#')) : '';
+      return 'url("' + dataUrls.get(f) + hash + '")';
+    });
+  }
+  async function loadCss(f, depth) {
+    if (cssText.has(f)) return cssText.get(f);
+    cssText.set(f, '');
+    let css = await f.text();
+    const base = dirOf(normalizePath(relPath(f)));
+    const imports = [...css.matchAll(/@import\s+(?:url\()?\s*(['"]?)([^'")\s;]+)\1\s*\)?[^;]*;/gi)];
+    for (const m of imports) {
+      const g = find(m[2], base);
+      if (g && /\.css$/i.test(g.name) && depth < 6) css = css.split(m[0]).join(await loadCss(g, depth + 1));
+    }
+    const out = rewriteCss(css, base);
+    cssText.set(f, out);
+    return out;
+  }
+  for (const f of files) if (/\.css$/i.test(f.name)) await loadCss(f, 0);
+
+  return {
+    find: (ref) => find(ref, htmlDir),
+    css: (f) => cssText.get(f),
+    url(ref) {
+      const f = find(ref, htmlDir);
+      if (!f) return null;
+      if (/\.css$/i.test(f.name)) return 'data:text/css;charset=utf-8,' + encodeURIComponent(cssText.get(f) || '');
+      if (!dataUrls.has(f)) return null;
+      const hash = ref.includes('#') ? ref.slice(ref.indexOf('#')) : '';
+      return dataUrls.get(f) + hash;
+    },
+    rewriteCss: (css) => rewriteCss(css, htmlDir),
+  };
+}
+
+const FREEZE_CSS = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;' +
+  'animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;caret-color:transparent!important}' +
+  'html{scroll-behavior:auto!important;scrollbar-width:none!important}::-webkit-scrollbar{width:0!important;height:0!important}';
+
+async function prepareHtml(html, assets, opts) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const title = (doc.title || '').trim();
+  const url = (v) => (assets ? assets.url(v) : null);
+  const setAttr = (el, attr) => { const r = url(el.getAttribute(attr)); if (r) el.setAttribute(attr, r); };
+  if (assets) {
+    // Inline local stylesheets and scripts so they work inside the sandbox.
+    doc.querySelectorAll('link[rel~="stylesheet"][href]').forEach((el) => {
+      const f = assets.find(el.getAttribute('href'));
+      if (f && /\.css$/i.test(f.name)) {
+        const st = doc.createElement('style');
+        if (el.getAttribute('media')) st.setAttribute('media', el.getAttribute('media'));
+        st.textContent = assets.css(f) || '';
+        el.replaceWith(st);
+      }
+    });
+    for (const el of [...doc.querySelectorAll('script[src]')]) {
+      const f = assets.find(el.getAttribute('src'));
+      if (f && /\.m?js$/i.test(f.name)) { el.removeAttribute('src'); el.textContent = await f.text(); }
+    }
+    doc.querySelectorAll('link[href]').forEach((el) => setAttr(el, 'href'));
+    doc.querySelectorAll('img[src],source[src],video[src],audio[src],input[src],embed[src],track[src]').forEach((el) => setAttr(el, 'src'));
+    doc.querySelectorAll('video[poster]').forEach((el) => setAttr(el, 'poster'));
+    doc.querySelectorAll('object[data]').forEach((el) => setAttr(el, 'data'));
+    doc.querySelectorAll('image, use').forEach((el) => ['href', 'xlink:href'].forEach((a) => { if (el.hasAttribute(a)) setAttr(el, a); }));
+    doc.querySelectorAll('[srcset]').forEach((el) => {
+      el.setAttribute('srcset', el.getAttribute('srcset').split(/,\s+/).map((part) => {
+        const bits = part.trim().split(/\s+/);
+        const r = url(bits[0]); if (r) bits[0] = r;
+        return bits.join(' ');
+      }).join(', '));
+    });
+    doc.querySelectorAll('style').forEach((el) => { el.textContent = assets.rewriteCss(el.textContent); });
+    doc.querySelectorAll('[style]').forEach((el) => { el.setAttribute('style', assets.rewriteCss(el.getAttribute('style'))); });
+  }
+  doc.querySelectorAll('img').forEach((img) => {
+    img.removeAttribute('loading');
+    if (!img.getAttribute('src')) {
+      const lazy = img.getAttribute('data-src') || img.getAttribute('data-lazy-src') || img.getAttribute('data-original');
+      if (lazy) img.setAttribute('src', url(lazy) || lazy);
+    }
+  });
+  doc.querySelectorAll('iframe[loading]').forEach((f) => f.removeAttribute('loading'));
+  const st = doc.createElement('style');
+  st.textContent = FREEZE_CSS;
+  (doc.head || doc.documentElement).appendChild(st);
+  if (title) opts = Object.assign({}, opts, { title });
+  const runner = doc.createElement('script');
+  runner.setAttribute('data-h2f', '');
+  runner.textContent = 'window.__H2F_OPTS=' + JSON.stringify(opts).replace(/</g, '\\u003c') + ';\n' + EXTRACTOR_SRC;
+  (doc.body || doc.documentElement).appendChild(runner);
+  return { html: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML, title };
+}
+
+function renderAndExtract(html, opts) {
+  return new Promise((resolve, reject) => {
+    const host = $('#render-host');
+    host.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+    iframe.style.width = opts.width + 'px';
+    iframe.style.height = opts.height + 'px';
+    let timer = null;
+    const done = (fn, v) => { clearTimeout(timer); window.removeEventListener('message', onMsg); if (!window.__H2F_KEEP_FRAME) host.innerHTML = ''; fn(v); };
+    // Fails only if the page stops reporting progress for a while.
+    const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => done(reject, new Error('The page stopped responding while loading. Try removing scripts or very large images.')), ms); };
+    arm(60000);
+    function onMsg(e) {
+      if (e.source !== iframe.contentWindow || !e.data || !e.data.__h2f) return;
+      const d = e.data;
+      if (d.type === 'progress') { arm(30000); if (opts.onProgress) opts.onProgress(d.text, d.pct); return; }
+      if (d.type === 'error') return done(reject, new Error(d.text));
+      if (d.type === 'result') return done(resolve, d);
+    }
+    window.addEventListener('message', onMsg);
+    iframe.srcdoc = html;
+    host.appendChild(iframe);
+  });
+}
+
+// Exposed for automated tests outside Figma.
+window.__h2f = { prepareHtml, renderAndExtract, state };
+refresh();
+
+})();
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "name": "HTML to Figma (Free)",
+  "id": "html-to-figma-free-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["*"],
+    "reasoning": "Imported HTML pages can link to web fonts, stylesheets and images on any website. They are loaded only to render the page you chose."
+  }
+}
